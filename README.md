@@ -4,6 +4,10 @@ A starter for modeling your home in the browser, exporting it to Blender or a 3D
 
 The included 24 by 16 foot house is entirely fictional: two rooms, a connecting door, two windows, a simple roof, and an illustrative stove. There are no real home plans, photos, sensor readings, or location data in this template.
 
+**[Try the live demo](https://mindthemath.github.io/home-twin/)**
+
+The demo deploys from `main` through GitHub Actions and publishes only `dist/`. The Pages workflow is restricted to this template repository so copies do not automatically publish personal models. To publish your own fictional demo, enable Pages with GitHub Actions in repository settings and explicitly change the workflow's repository guard. Never publish a real home model without reviewing its privacy implications.
+
 ## Start here
 
 Use GitHub's **Use this template** button to create your own repository. **Make that repository private if you will model your real home.** A private repository does not make a deployed website private.
