@@ -14,18 +14,34 @@ The demo deploys from `main` through GitHub Actions and publishes only `dist/`. 
 
 Use GitHub's **Use this template** button to create your own repository. **Make that repository private if you will model your real home.** A private repository does not make a deployed website private.
 
-Requirements: Python 3.10+, Bun, and Node.js 18+. The Makefile also uses `uv`; plain Python commands work without it. Only one JavaScript dependency is needed: three.js, pinned to 0.175.0.
+The **Makefile is the main entrypoint**. Run `make` or `make help` to list commands.
+
+Requirements: Make, `uv` with Python 3.10+, Bun, and Node.js 18+. Only one JavaScript dependency is needed: three.js, pinned to 0.175.0.
 
 ```sh
-bun install
-bun run dev
+make install
+make serve
 ```
 
 Open http://127.0.0.1:8181. The server binds to localhost, not your LAN. Stop it with Ctrl-C. No cloud account, API key, or telemetry is required. The build copies three.js locally, so the viewer needs no CDN or font service.
 
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `make help` | List available commands (also the default for `make`) |
+| `make install` | Install pinned JavaScript dependencies |
+| `make serve` | Build and serve the local demo |
+| `make build` | Validate the model and generate `dist/` |
+| `make test` | Run model, mesh, and simulation tests |
+| `make export` | Build and write GLB/STL files to `out/` |
+| `make sim` | Run the offline heat simulation and rebuild |
+
+Build, serve, export, and simulation commands do not watch for changes. Keep the server running, run `make build` in another terminal after editing, and refresh the browser. Bun scripts remain available as secondary shortcuts.
+
 ## Make your first change
 
-Edit `house.json`, then rebuild with `bun run build` and refresh the browser.
+Edit `house.json`, then rebuild with `make build` and refresh the browser.
 
 1. Rename `Room A` and `Room B` by changing each room's `name`.
 2. Move the south window two feet west: on `wall-south`, change its `start` from 17 to 15 and `end` from 21 to 19.
@@ -50,8 +66,7 @@ This is a data-first tool, not a drawing editor. Editing rooms does not automati
 ## Export
 
 ```sh
-bun run build
-bun run export
+make export
 ```
 
 Outputs go to ignored `out/`:
@@ -76,7 +91,7 @@ make sim
 This runs the same model offline, writes ignored `sim/example.json`, and rebuilds the viewer with synthetic readings. Delete that generated file after changing the house or scenario if you do not regenerate it. To omit the simulation entirely:
 
 ```sh
-python3 build.py --no-thermal
+make build BUILD_FLAGS=--no-thermal
 ```
 
 The solver uses a coarse grid with floor air, ceiling air, and thermal mass. It approximates conduction, radiation, and buoyant exchange through openings. Backup heat is an idealized uniform source, not individual modeled equipment. Airflow and envelope coefficients are estimates. Do not use results for equipment sizing, code compliance, fire safety, or energy guarantees. Compare against real measurements before drawing conclusions.
@@ -84,6 +99,7 @@ The solver uses a coarse grid with floor air, ceiling air, and thermal mass. It 
 ## Project layout
 
 ```text
+Makefile            Main entrypoint: run make help
 house.json          Editable fictional model
 build.py            Validation, derived areas, local browser build
 app.html / app.js   Three.js explorer and sensor UI
@@ -99,8 +115,7 @@ AGENTS.md           Minimal guidance for coding agents
 Run the model, mesh, and simulation tests:
 
 ```sh
-bun run test
-# Or: make test
+make test
 ```
 
 Generated `dist/`, `out/`, and `sim/` are ignored. Serve only `dist/`, never a repository that contains private files. The build embeds the complete selected model and optional simulation inputs in the page. Anything you deploy is readable by visitors.
