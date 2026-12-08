@@ -23,12 +23,12 @@
   },
   "mass": {"per_ft2": {"L1": 3}, "h": 1, "surface_mult": 1.8},
   "stoves": [
-    {"heater": "heater-example", "name": "Example stove", "radiant": 0.5, "mode": "schedule", "tend_btuh": 5000, "max_btuh": 10000,
+    {"heater": "heater-example", "name": "Example stove", "radiant": 0.5, "mode": "schedule", "tend_btuh": 6500, "max_btuh": 12000,
       "loads": [
-        {"day": 0, "at": "06:00", "peak_btuh": 5000, "tau_h": 3, "ramp_min": 25},
-        {"day": 0, "at": "09:00", "peak_btuh": 5000, "tau_h": 3},
-        {"day": 0, "at": "12:00", "peak_btuh": 5000, "tau_h": 3},
-        {"day": 0, "at": "15:00", "peak_btuh": 5000, "tau_h": 3}
+        {"day": 0, "at": "06:00", "peak_btuh": 6500, "tau_h": 3, "ramp_min": 25},
+        {"day": 0, "at": "09:00", "peak_btuh": 6500, "tau_h": 3},
+        {"day": 0, "at": "12:00", "peak_btuh": 6500, "tau_h": 3},
+        {"day": 0, "at": "15:00", "peak_btuh": 6500, "tau_h": 3}
       ]}
   ],
   "sensors": [

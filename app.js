@@ -366,7 +366,13 @@ function applyCuts() {
 const passesCuts = (p) => planes.every(pl => pl.distanceToPoint(p) >= -1e-4);
 
 // ------------------------------------------------------------ camera
-const CENTER = new THREE.Vector3();
+function homeCenter() {
+  const b = planBounds();
+  const bottom = Math.min(...HOUSE.levels.map(l => l.elevation));
+  const top = Math.max(...HOUSE.levels.map(l => l.elevation + l.height));
+  return toWorld(b.x, b.y, (bottom + top) / 2);
+}
+const CENTER = homeCenter();
 function tweenCam(pos, target, ms = 650) {
   const p0 = camera.position.clone(), t0 = controls.target.clone(), start = performance.now();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -377,7 +383,7 @@ function tweenCam(pos, target, ms = 650) {
 function overview() {
   setWalk(false);
   const b = planBounds(), d = b.span * (stage.clientWidth < 600 ? 2.1 : 1.4) * FT;
-  CENTER.set(b.x * FT, 3 * FT, -b.y * FT);
+  CENTER.copy(homeCenter());
   tweenCam(CENTER.clone().add(new THREE.Vector3(-d * 0.6, d, d * 0.9)), CENTER);
 }
 function planView() { setWalk(false); const b = planBounds(), target = new THREE.Vector3(b.x * FT, 0, -b.y * FT); tweenCam(target.clone().add(new THREE.Vector3(0, b.span * (stage.clientWidth < 600 ? 2.7 : 1.8) * FT, 0.01)), target); }
@@ -840,7 +846,9 @@ try { const t = localStorage.getItem('home-twin-tab'); if (t && $('tab-' + t)) $
 if (matchMedia('(max-width: 860px)').matches) { $('panel').classList.add('collapsed'); $('grip').textContent = '▴'; requestAnimationFrame(resize); } // phones: start with the panel collapsed
 resize();
 const narrow0 = stage.clientWidth < 600;
-camera.position.set(10 * FT, (narrow0 ? 120 : 85) * FT, (narrow0 ? 70 : 40) * FT); controls.target.copy(CENTER);
+const initialBounds = planBounds(), initialDistance = initialBounds.span * (narrow0 ? 2.1 : 1.4) * FT;
+CENTER.copy(homeCenter());
+camera.position.copy(CENTER).add(new THREE.Vector3(-initialDistance * 0.6, initialDistance, initialDistance * 0.9)); controls.target.copy(CENTER);
 if (narrow0 && camera.aspect < 0.86) camera.position.sub(CENTER).multiplyScalar(0.86 / camera.aspect).add(CENTER); // taller (panel-collapsed) phone stage: back off so the house still fits the width
 loop();
 window.__house = { get house() { return HOUSE; }, scene, camera, controls };

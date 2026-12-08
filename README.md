@@ -1,8 +1,10 @@
 # Home Twin
 
+[![Home Twin demo with stove heat spreading between two rooms](docs/demo.png)](https://mindthemath.github.io/home-twin/)
+
 A starter for modeling your home in the browser, exporting it to Blender or a 3D printer, and experimenting with heat flow.
 
-The included 24 by 16 foot house is entirely fictional: two rooms, a connecting door, two windows, a simple roof, and an illustrative stove. There are no real home plans, photos, sensor readings, or location data in this template.
+The included 24 by 16 foot house is entirely fictional: two rooms separated by an operable door and a high operable hopper window, two exterior windows, a simple roof, and a working simulated wood stove. There are no real home plans, photos, sensor readings, or location data in this template.
 
 **[Try the live demo](https://mindthemath.github.io/home-twin/)**
 
@@ -61,7 +63,11 @@ Browser export buttons also offer JSON, CSV, GLB, OBJ, and STL downloads. Inspec
 
 ## Optional heat simulation
 
-The Sensors tab has a live simulation with a synthetic cold-day scenario. Edit `thermal.json` to change weather, envelope U-values, thermal mass, backup heating, and stove loads. The example sensors are located by room ID.
+The Sensors tab has a live simulation with a synthetic cold-day scenario. Click **Run simulation** to start the stove's scheduled burns, or use **Add wood** and the feeding selector. Increase the speed to see the house warm up sooner. The stove glows with its output; sensor temperatures and the heat map show warmth moving from Room A into Room B.
+
+Select the connecting door or high interior window to open or close it, or double-click it. Close the door while leaving the hopper open to explore heat transfer through the high opening. Close both to trap more warmth in the stove room. These controls rebuild the airflow model while preserving the current simulation state.
+
+Edit `thermal.json` to change weather, envelope U-values, thermal mass, backup heating, and stove loads. The example sensors are located by room ID. The screenshot above shows the simulated state after the 12-hour example run, with the roof hidden for clarity.
 
 ```sh
 make sim

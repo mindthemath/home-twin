@@ -8,7 +8,7 @@ import {thCreate, thRun} from '../thermal.mjs';
 const load = name => JSON.parse(fs.readFileSync(new URL('../' + name, import.meta.url)));
 const house = load('house.json'), cfg = load('thermal.json');
 
-test('sample mesh positions are finite, including its operable door', () => {
+test('sample meshes include an operable door and hopper window with finite geometry', () => {
   const {root} = buildHouse(THREE, house);
   let count = 0;
   root.traverse(o => {
@@ -19,6 +19,10 @@ test('sample mesh positions are finite, including its operable door', () => {
   assert.ok(count > 10);
   assert.ok(root.getObjectByName('L1'));
   assert.ok(root.getObjectByName('roof'));
+  const kinds = new Set();
+  root.traverse(o => { if (o.isMesh) kinds.add(o.userData.kind); });
+  assert.ok(kinds.has('door'));
+  assert.ok(kinds.has('window_sash'));
 });
 
 test('thermal sample produces finite readings in both rooms', () => {
@@ -30,8 +34,31 @@ test('thermal sample produces finite readings in both rooms', () => {
 
 test('simulation remains finite with the connecting door closed', () => {
   const closed = structuredClone(house);
-  closed.walls.find(w => w.id === 'wall-divider').openings[0].open = false;
+  closed.walls.find(w => w.id === 'wall-divider').openings.find(o => o.type === 'door').open = false;
   const m = thCreate(closed, cfg);
   m.step(600);
   assert.ok([...m.T].every(Number.isFinite));
+});
+
+function temperatures(model, config) {
+  const {readings} = thRun(model, {...config, hours: 6}, {everyMin: 360});
+  return Object.fromEntries(readings.slice(-2).map(r => [r.sensor, r.value]));
+}
+
+test('the stove warms its own room and the adjoining room', () => {
+  const heated = temperatures(house, cfg);
+  const unheated = temperatures(house, {...cfg, stoves: []});
+  assert.ok(heated['sim-example-a'] > unheated['sim-example-a'] + 4);
+  assert.ok(heated['sim-example-b'] > unheated['sim-example-b'] + 2);
+});
+
+test('an open hopper passes heat even with the connecting door closed', () => {
+  const model = structuredClone(house);
+  const openings = model.walls.find(w => w.id === 'wall-divider').openings;
+  openings.find(o => o.type === 'door').open = false;
+  const open = temperatures(model, cfg);
+  openings.find(o => o.operable === 'hopper').open = false;
+  const closed = temperatures(model, cfg);
+  assert.ok(open['sim-example-b'] > closed['sim-example-b'] + 0.2);
+  assert.ok(open['sim-example-a'] < closed['sim-example-a']);
 });

@@ -46,6 +46,8 @@ class ModelTests(unittest.TestCase):
         for path in ROOT.rglob('*'):
             if not path.is_file() or any(part in {'.git', 'node_modules', 'dist', 'out', 'sim', '__pycache__'} for part in path.relative_to(ROOT).parts):
                 continue
+            if path.suffix == '.png':
+                continue  # Browser-rendered demo screenshot, checked visually.
             text = path.read_text()
             self.assertNotIn('\u2014', text, str(path))
             self.assertNotRegex(text, r'/(?:Users|home)/', str(path))
