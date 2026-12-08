@@ -1,0 +1,44 @@
+{
+  "schema": "house-model/1.0",
+  "name": "Example Home",
+  "description": "An invented 24 by 16 foot two-room home. No real building or location is represented.",
+  "meters_per_unit": 0.3048,
+  "coordinate_system": {"units": "feet", "x": "east", "y": "north", "z": "up", "north_angle_deg": 0},
+  "grade_z": -0.55,
+  "levels": [
+    {"id": "L1", "name": "First floor", "elevation": 0, "height": 8, "slab_thickness": 0.5}
+  ],
+  "rooms": [
+    {"id": "room-a", "level": "L1", "name": "Room A", "polygon": [[0, 0], [12, 0], [12, 16], [0, 16]], "floor_finish": "wood", "conditioned": true, "ceiling": "flat"},
+    {"id": "room-b", "level": "L1", "name": "Room B", "polygon": [[12, 0], [24, 0], [24, 16], [12, 16]], "floor_finish": "wood", "conditioned": true, "ceiling": "flat"}
+  ],
+  "walls": [
+    {"id": "wall-south", "level": "L1", "kind": "exterior", "a": [0, 0], "b": [24, 0], "height": 8, "thickness": 0.5, "openings": [
+      {"id": "entry", "type": "door", "start": 3, "end": 6, "sill": 0, "head": 7},
+      {"id": "south-window", "type": "window", "start": 17, "end": 21, "sill": 3, "head": 6.5}
+    ]},
+    {"id": "wall-east", "level": "L1", "kind": "exterior", "a": [24, 0], "b": [24, 16], "height": 8, "thickness": 0.5, "openings": []},
+    {"id": "wall-north", "level": "L1", "kind": "exterior", "a": [24, 16], "b": [0, 16], "height": 8, "thickness": 0.5, "openings": [
+      {"id": "north-window", "type": "window", "start": 17, "end": 21, "sill": 3, "head": 6.5}
+    ]},
+    {"id": "wall-west", "level": "L1", "kind": "exterior", "a": [0, 16], "b": [0, 0], "height": 8, "thickness": 0.5, "openings": []},
+    {"id": "wall-divider", "level": "L1", "kind": "interior", "a": [12, 0], "b": [12, 16], "height": 8, "thickness": 0.35, "openings": [
+      {"id": "connecting-door", "type": "door", "start": 6, "end": 9, "sill": 0, "head": 7, "operable": "swing", "opens_into": "room-b", "hinge": "start", "open": true}
+    ]}
+  ],
+  "roofs": [
+    {"id": "roof-main", "name": "Example roof", "type": "gable", "rect": [0, 0, 24, 16], "ridge_axis": "x", "eave_z": 8, "rise": 4, "overhang": 0.75}
+  ],
+  "stairs": [],
+  "floor_openings": [],
+  "fixtures": [
+    {"id": "stove-example", "level": "L1", "kind": "wood_stove", "center": [5, 8], "size": [1.5, 2, 2.2], "legs": 0.4}
+  ],
+  "heaters": [
+    {"id": "heater-example", "kind": "wood_stove", "name": "Example stove", "room": "room-a", "level": "L1", "fixture": "stove-example", "note": "Fictional geometry and output for demonstration only."}
+  ],
+  "zones": [],
+  "passive": [],
+  "sensors": [],
+  "readings": []
+}

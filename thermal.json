@@ -1,0 +1,38 @@
+{
+  "description": "Synthetic cold-day scenario for the fictional example. All coefficients are illustrative, not calibrated.",
+  "dx_ft": 2,
+  "dt_s": 1,
+  "start": "2025-01-01T06:00:00Z",
+  "hours": 12,
+  "initial_f": 60,
+  "initial_mass_f": 60,
+  "ground_f": 45,
+  "background": {"on": true, "setpoint_f": 55, "max_btuh_per_ft2": 8},
+  "weather": {"mean_f": 30, "swing_f": 5, "coldest_hour": 5},
+  "solar": {"lat": 45, "clear": 0, "shgc": 0.5, "solar_offset_h": 0},
+  "legend": {"setpoint_f": 65, "span_f": 10},
+  "envelope": {
+    "u_wall": 0.06, "u_window": 0.5, "u_door": 0.35, "u_roof": 0.04,
+    "u_interior": 0.35, "u_floor_between": 0.3, "u_floor_exposed": 0.06,
+    "u_ground": 0.04, "ach": 0.5
+  },
+  "air": {
+    "split_ft": 4.5, "d_lo": 0.12, "d_hi": 0.45, "d_dt": 0.1,
+    "w_stable": 0.002, "w_unstable": 0.04, "w_dt": 0.03,
+    "stair_c": 0.1469, "stair_spread_ft": 10, "door_cd": 0.6, "door_spread_ft": 8
+  },
+  "mass": {"per_ft2": {"L1": 3}, "h": 1, "surface_mult": 1.8},
+  "stoves": [
+    {"heater": "heater-example", "name": "Example stove", "radiant": 0.5, "mode": "schedule", "tend_btuh": 5000, "max_btuh": 10000,
+      "loads": [
+        {"day": 0, "at": "06:00", "peak_btuh": 5000, "tau_h": 3, "ramp_min": 25},
+        {"day": 0, "at": "09:00", "peak_btuh": 5000, "tau_h": 3},
+        {"day": 0, "at": "12:00", "peak_btuh": 5000, "tau_h": 3},
+        {"day": 0, "at": "15:00", "peak_btuh": 5000, "tau_h": 3}
+      ]}
+  ],
+  "sensors": [
+    {"id": "example-a", "label": "Room A (synthetic)", "room": "room-a", "h": 4},
+    {"id": "example-b", "label": "Room B (synthetic)", "room": "room-b", "h": 4}
+  ]
+}

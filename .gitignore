@@ -1,0 +1,20 @@
+# Local builds and dependencies
+node_modules/
+dist/
+out/
+sim/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Keep personal homes, readings, photos, and secrets out of this public template
+.env
+.env.*
+*.pem
+*.key
+*.age
+private/
+photos/
+local/
+*.db
+*.sqlite*

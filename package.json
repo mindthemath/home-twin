@@ -1,0 +1,18 @@
+{
+  "name": "home-twin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small home digital twin starter with a 3D explorer, model exports, and optional heat simulation.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "dev": "python3 build.py && python3 -m http.server 8181 --bind 127.0.0.1 --directory dist",
+    "export": "node export.mjs",
+    "sim": "node sim.mjs",
+    "test": "python3 -m unittest discover -s tests && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.175.0"
+  }
+}

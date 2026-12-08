@@ -1,0 +1,316 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Twin</title>
+<style>
+/* Layout: full-bleed 3D stage; a drafting-table control panel docks right on desktop and becomes a bottom sheet on phones. */
+:root {
+  --bg: #e7ebe6; --panel: #f7f8f5; --panel-2: #eef1ec; --ink: #1c2320; --ink-2: #57625c; --ink-3: #7d8781;
+  --line: #cbd2ca; --accent: #2e6a5e; --accent-ink: #ffffff; --accent-soft: #d6e6e0;
+  --sky: #dfe5e0; --ground: #d2d8cf; --grid: #b5bdb3; --edge: #2a2f2c; --neutral: #f0efec; --warn: #9a5b00;
+  --ax-e: #c2483d; --ax-n: #3c8a4c; --ax-up: #3b6cbf;
+  --f-ui: "Archivo", "Helvetica Neue", Arial, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1d; --panel-2: #222826; --ink: #e2e8e4; --ink-2: #a0aba5; --ink-3: #78837d;
+  --line: #333c38; --accent: #7fbfb0; --accent-ink: #0d1a16; --accent-soft: #23372f;
+  --sky: #161c1a; --ground: #1c2320; --grid: #2d3632; --edge: #c9d1cc; --neutral: #383835; --warn: #e2a64a;
+  --ax-e: #ec7a6e; --ax-n: #78c487; --ax-up: #7fa6ee; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --panel-2: #222826; --ink: #e2e8e4; --ink-2: #a0aba5; --ink-3: #78837d;
+  --line: #333c38; --accent: #7fbfb0; --accent-ink: #0d1a16; --accent-soft: #23372f;
+  --sky: #161c1a; --ground: #1c2320; --grid: #2d3632; --edge: #c9d1cc; --neutral: #383835; --warn: #e2a64a;
+  --ax-e: #ec7a6e; --ax-n: #78c487; --ax-up: #7fa6ee; color-scheme: dark }
+
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-stretch: 92%; overflow: hidden; }
+#app { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 340px; }
+#stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
+#stage canvas { display: block; }
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 0; } /* own stacking context: CSS2D's per-label z-index stays under the HUD and gizmo */
+#labels .rl.roof { pointer-events: auto; cursor: pointer; }
+
+/* HUD */
+.hud { position: absolute; top: 12px; left: max(12px, env(safe-area-inset-left, 0px)); right: 12px; display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; pointer-events: none; flex-wrap: wrap; }
+.hud > * { pointer-events: auto; }
+.title { background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; }
+.title h1 { margin: 0; font-size: 15px; font-weight: 650; font-stretch: 100%; letter-spacing: .01em; }
+.title p { margin: 2px 0 0; font: 11px/1.3 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cam { display: flex; gap: 4px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; }
+.mode { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--panel); font-size: 12px; padding: 6px 12px; border-radius: 99px; white-space: nowrap; }
+
+/* info card */
+#info { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); top: 78px; width: min(300px, calc(100% - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .12); font-size: 13px; }
+#info h2 { margin: 0 0 2px; font-size: 15px; font-weight: 650; font-stretch: 100%; padding-right: 24px; text-wrap: balance; }
+#info .sub { font: 11px var(--f-mono); color: var(--ink-2); margin-bottom: 8px; }
+#info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+#info dt { color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+#info dd { margin: 0; font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+#info .x { position: absolute; top: 6px; right: 6px; }
+#info .row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+/* panel */
+#panel { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 8px; gap: 2px; flex: none; }
+.tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 4px 9px; font: 600 12px var(--f-ui); font-stretch: 100%; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs .grip { display: none; }
+.body { overflow-y: auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 24px 16px; display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+section.grp { display: flex; flex-direction: column; gap: 10px; }
+.grp h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-2); max-width: 60ch; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2); border-radius: 99px; padding: 6px 12px; font: 500 13px var(--f-ui); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: var(--r); padding: 7px 11px; font: 500 13px var(--f-ui); cursor: pointer; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.ghost { background: none; border-color: transparent; padding: 5px 8px; color: var(--ink-2); }
+.btn.ghost[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.slider label { font-size: 13px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+.slider output { font: 12px var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.slider input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.slider .ctl { display: flex; gap: 6px; align-items: center; }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.field input, .field select { font: 13px var(--f-mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); color: var(--ink); min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.split { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--f-mono); color: var(--warn); border: 1px dashed currentColor; border-radius: 99px; padding: 3px 9px; align-self: flex-start; }
+.legend { display: grid; gap: 4px; }
+.legend .bar { height: 10px; border-radius: 2px; border: 1px solid var(--line); }
+.legend .ticks { display: flex; justify-content: space-between; font: 11px var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+table.sensors { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.sensors td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+table.sensors td.v { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.sensors tr { cursor: pointer; }
+table.sensors tr:hover td { background: var(--panel-2); }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; border: 1px solid var(--line); vertical-align: middle; }
+.timeline { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.timeline input { width: 100%; accent-color: var(--accent); }
+.timeline .when { grid-column: 1 / -1; font: 12px var(--f-mono); color: var(--ink-2); }
+.drop { border: 1px dashed var(--line); border-radius: var(--r); padding: 10px; font-size: 12px; color: var(--ink-2); }
+pre.fmt { margin: 0; font: 11px/1.45 var(--f-mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; overflow-x: auto; color: var(--ink-2); }
+/* orientation gizmo (bottom-right of the stage) */
+#gizmo { position: absolute; z-index: 3; right: max(12px, env(safe-area-inset-right, 0px)); top: 58px; width: 88px; padding-bottom: 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#gizmo svg { display: block; width: 88px; height: 88px; cursor: grab; overflow: visible; }
+#gizmo svg:active { cursor: grabbing; }
+#gizmo .bg { fill: color-mix(in srgb, var(--panel) 86%, transparent); stroke: var(--line); }
+#gizmo .ring { fill: none; stroke: var(--ink-3); stroke-width: .8; stroke-dasharray: 2 2; opacity: .8; }
+#gizmo .arm { stroke-width: 1.6; stroke-linecap: round; }
+#gizmo .ax { cursor: pointer; }
+#gizmo .ax circle { stroke-width: 1.4; }
+#gizmo .ax text { font: 700 9px var(--f-ui); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#gizmo .ax.neg circle { fill: var(--panel); }
+#gizmo .ax.top circle { fill-opacity: .18; stroke-opacity: .55; stroke-dasharray: 2.5 1.5; }
+#gizmo .ax.top text { fill: var(--ax-up); opacity: .75; }
+#gizmo .arm.top { opacity: .35; }
+#gizmo .arm.north { stroke-width: 3.6; }
+#gizmo .ax.north path { stroke-width: 1; stroke-linejoin: round; }
+#gizmo .ax.north text { font-size: 10px; }
+#gizmo .ax.north.back { opacity: .9; }
+#gizmo .ax.north:hover path { stroke-width: 2.4; }
+#gizmo .ax.north.on path { stroke: var(--ink); stroke-width: 2; }
+#gizmo .ax.back { opacity: .55; }
+#gizmo .ax:hover circle { stroke-width: 2.4; }
+#gizmo .ax.on circle { stroke: var(--ink); stroke-width: 2.2; }
+#gizmo .tn { fill: var(--accent); }
+#gizmo .tn-l { font: 600 5px var(--f-mono); fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.gz-read { position: absolute; right: 0; bottom: 0; font: 10px var(--f-mono); color: var(--ink-2); background: color-mix(in srgb, var(--panel) 80%, transparent); border-radius: 99px; padding: 1px 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 7px 14px; border-radius: 99px; font-size: 12px; z-index: 5; max-width: calc(100% - 32px); }
+
+/* room + sensor labels */
+.rl { font: 600 10.5px/1.15 var(--f-ui); font-stretch: 88%; color: var(--ink); text-align: center; text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 6px var(--panel); white-space: nowrap; }
+.rl b { display: block; font-weight: inherit; }
+.rl span { display: block; font: 9.5px var(--f-mono); color: var(--ink-2); }
+.rl.roof { font-size: 10px; color: var(--ink-2); }
+.rl.roof span { color: var(--ink); font-weight: 500; }
+#labels:not(.show-names) .rl:not(.roof) .n, #labels:not(.m-area) .a, #labels:not(.m-dims) .d { display: none; }
+#labels:not(.show-names) .rl span { font-size: 10.5px; color: var(--ink); font-weight: 500; }
+.seg { align-items: center; }
+.seg-l { font-size: 12px; color: var(--ink-2); margin-right: 2px; }
+.sl { font: 500 10px var(--f-mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; transform: translateY(-14px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  #panel { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; max-height: 46dvh; box-shadow: 0 -6px 20px rgb(0 0 0 / .08); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #panel.collapsed .body { display: none; }
+  .tabs .grip { display: block; flex: 0 0 auto; padding: 8px; }
+  #info { top: auto; bottom: 10px; }
+  .title p { display: none; }
+  .mode { bottom: auto; top: 60px; left: 12px; transform: none; max-width: calc(100% - 140px); white-space: normal; }
+  #gizmo { width: 80px; }
+  #gizmo svg { width: 80px; height: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="app">
+  <div id="stage">
+    <div id="labels"></div>
+    <div class="hud">
+      <div class="title">
+        <h1>Home Twin</h1>
+        <p id="stats">-</p>
+      </div>
+      <div class="cam" role="group" aria-label="Camera">
+        <button class="btn ghost" id="cam-3d" type="button">3D</button>
+        <button class="btn ghost" id="cam-plan" type="button">Plan</button>
+        <button class="btn ghost" id="cam-walk" type="button" aria-pressed="false">Walk</button>
+      </div>
+    </div>
+    <div id="info" hidden></div>
+    <div id="gizmo" role="group" aria-label="Orientation: tap a direction to face it, tap it again to level the view, tap Top for a plan view, drag to orbit">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="gz-read" id="gz-read"></div>
+    </div>
+    <div class="mode" id="mode" hidden></div>
+    <div id="toast" hidden></div>
+  </div>
+
+  <aside id="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-view" aria-selected="true" type="button">View</button>
+      <button role="tab" id="tab-cut" aria-selected="false" type="button">Section</button>
+      <button role="tab" id="tab-data" aria-selected="false" type="button">Sensors</button>
+      <button role="tab" id="tab-export" aria-selected="false" type="button">Export</button>
+      <button class="btn ghost grip" id="grip" type="button" aria-label="Collapse panel">▾</button>
+    </div>
+
+    <div class="body" id="pane-view" role="tabpanel">
+      <section class="grp">
+        <h3>Show</h3>
+        <div class="chips" id="levels">
+          <button class="chip" data-lv="L1" aria-pressed="true" type="button">First floor</button>
+          <button class="chip" data-lv="L2" aria-pressed="true" type="button">Second floor</button>
+          <button class="chip" data-lv="roof" aria-pressed="true" type="button">Roof</button>
+          <button class="chip" data-lv="decking" aria-pressed="false" type="button">Decking</button>
+          <button class="chip" data-lv="doors" aria-pressed="true" type="button">Doors</button>
+          <button class="chip" data-lv="beams" aria-pressed="false" type="button">Beams</button>
+          <button class="chip" data-lv="heating" aria-pressed="true" type="button">Heating</button>
+        </div>
+        <div class="chips">
+          <button class="chip" id="t-glass" aria-pressed="true" type="button">Glass &amp; screens</button>
+          <button class="chip" id="t-labels" aria-pressed="false" type="button">Room names</button>
+          <button class="chip" id="t-roof-labels" aria-pressed="false" type="button">Roof panel names</button>
+          <button class="chip" id="t-edges" aria-pressed="true" type="button">Outlines</button>
+          <button class="chip" id="t-sensors" aria-pressed="false" type="button">Sensors</button>
+        </div>
+        <div class="chips seg" id="measure" role="group" aria-label="Measurements">
+          <span class="seg-l">Measure</span>
+          <button class="chip" data-m="none" aria-pressed="true" type="button">Off</button>
+          <button class="chip" data-m="area" aria-pressed="false" type="button">Area ft²</button>
+          <button class="chip" data-m="dims" aria-pressed="false" type="button">Dimensions</button>
+        </div>
+      </section>
+      <section class="grp">
+        <h3>Transparency</h3>
+        <div class="slider"><label for="op-ext">Exterior walls</label><output id="op-ext-o">15%</output><input type="range" id="op-ext" min="0" max="100" value="15"></div>
+        <div class="slider"><label for="op-int">Interior walls</label><output id="op-int-o">30%</output><input type="range" id="op-int" min="0" max="100" value="30"></div>
+        <div class="slider"><label for="op-roof">Roof</label><output id="op-roof-o">25%</output><input type="range" id="op-roof" min="0" max="100" value="25"></div>
+        <div class="split"><button class="btn" id="xray" type="button">X-ray</button><button class="btn" id="solid" type="button">Solid</button></div>
+      </section>
+      <section class="grp">
+        <h3>Levels</h3>
+        <div class="slider"><label for="explode">Lift floors apart</label><output id="explode-o">0 ft</output><input type="range" id="explode" min="0" max="24" step="0.5" value="0"></div>
+      </section>
+      <section class="grp">
+        <h3>Navigate</h3>
+        <p class="hint">Drag to orbit, pinch or scroll to zoom, two-finger drag to pan. Tap anything for its details. Double-tap a floor to stand there at eye height; drag to look around, and use W A S D on a keyboard to walk.</p>
+      </section>
+    </div>
+
+    <div class="body" id="pane-cut" role="tabpanel" hidden>
+      <section class="grp">
+        <h3>Horizontal cut</h3>
+        <div class="slider"><label><input type="checkbox" id="cut-h-on"> Cut above height</label><output id="cut-h-o">5.0 ft</output><input type="range" id="cut-h" min="0" max="30" step="0.25" value="5"></div>
+        <div class="split"><button class="btn" data-preset="4.5" type="button">L1 plan</button><button class="btn" data-preset="13.5" type="button">L2 plan</button><button class="btn" data-preset="30" type="button">Full height</button></div>
+      </section>
+      <section class="grp">
+        <h3>Vertical cuts</h3>
+        <div class="slider"><label><input type="checkbox" id="cut-x-on"> East–west position</label><div class="ctl"><output id="cut-x-o">50 ft</output><button class="btn ghost" id="cut-x-flip" aria-pressed="false" type="button" title="Keep the other side">⇄</button></div><input type="range" id="cut-x" min="-2" max="106" step="0.25" value="50"></div>
+        <div class="slider"><label><input type="checkbox" id="cut-y-on"> North–south position</label><div class="ctl"><output id="cut-y-o">30 ft</output><button class="btn ghost" id="cut-y-flip" aria-pressed="false" type="button" title="Keep the other side">⇄</button></div><input type="range" id="cut-y" min="-2" max="78" step="0.25" value="30"></div>
+        <p class="hint">Positions are in plan feet from your chosen origin, matching <code>house.json</code>. The cut plane shows as a faint sheet while it is on.</p>
+      </section>
+    </div>
+
+    <div class="body" id="pane-data" role="tabpanel" hidden>
+      <section class="grp">
+        <span class="badge" id="demo-badge" hidden>Demo readings, not your data</span>
+        <div class="chips">
+          <button class="chip" id="t-heat" aria-pressed="false" type="button">Heat map</button>
+          <button class="chip" id="t-values" aria-pressed="false" type="button">Value labels</button>
+          <button class="chip" id="t-roomaware" aria-pressed="false" type="button">Blend within rooms only</button>
+        </div>
+        <div class="legend" id="legend">
+          <div class="bar" id="legend-bar"></div>
+          <div class="ticks" id="legend-ticks"></div>
+        </div>
+        <div class="fields">
+          <label class="field">Setpoint °F<input type="number" id="setpoint" value="68" step="0.5"></label>
+          <label class="field">± range °F<input type="number" id="span" value="8" min="1" step="0.5"></label>
+          <label class="field">Height ft<input type="number" id="heat-h" value="0.1" min="0" step="0.5" title="Height of the heat-map sheet above each floor"></label>
+        </div>
+      </section>
+      <section class="grp" id="time-grp">
+        <h3>Time</h3>
+        <div class="timeline"><button class="btn" id="play" type="button">Play</button><input type="range" id="time" min="0" max="0" value="0" aria-label="Reading time"><div class="when" id="when">-</div></div>
+      </section>
+      <section class="grp">
+        <h3>Sensors</h3>
+        <table class="sensors" id="sensor-table"><tbody></tbody></table>
+        <div class="split">
+          <button class="btn" id="place" aria-pressed="false" type="button">Place sensor</button>
+          <button class="btn" id="import-btn" type="button">Import JSON / CSV</button>
+          <button class="btn" id="demo" type="button">Load demo</button>
+          <button class="btn" id="clear-sensors" type="button">Clear</button>
+        </div>
+        <input type="file" id="file" accept=".json,.csv,application/json,text/csv" hidden>
+        <p class="hint">Heat map uses inverse-distance weighting between sensors on the same floor. CSV readings use long format:</p>
+        <pre class="fmt">sensor,t,value
+living,2026-10-15T21:00:00-04:00,68.4
+sensor_id,label,level,x,y,h
+example-a,Room A,L1,6,8,4</pre>
+      </section>
+    </div>
+
+    <div class="body" id="pane-export" role="tabpanel" hidden>
+      <section class="grp">
+        <h3>Model data</h3>
+        <p class="hint">The JSON is the source of truth: rooms as polygons, walls as centerlines with openings, plus your sensors. Units are feet with z up.</p>
+        <div class="split"><button class="btn primary" data-export="json" type="button">house.json</button><button class="btn" data-export="csv" type="button">Readings CSV</button></div>
+      </section>
+      <section class="grp">
+        <h3>Blender &amp; CAD</h3>
+        <p class="hint">Meters, one named object per room, wall, stair and roof plane, with ids in custom properties. Delivered zipped.</p>
+        <div class="split"><button class="btn" data-export="glb" type="button">GLB</button><button class="btn" data-export="obj" type="button">OBJ</button></div>
+      </section>
+      <section class="grp">
+        <h3>3D print</h3>
+        <div class="fields">
+          <label class="field">Scale<select id="p-scale"><option value="50">1:50</option><option value="100" selected>1:100</option><option value="150">1:150</option><option value="200">1:200</option></select></label>
+          <label class="field">Min wall mm<input type="number" id="p-wall" value="1.2" min="0" step="0.1"></label>
+          <label class="field">Parts<select id="p-parts"><option value="split" selected>Per floor</option><option value="one">One piece</option></select></label>
+        </div>
+        <p class="hint" id="p-size">-</p>
+        <div class="split"><button class="btn" data-export="stl" type="button">STL set</button></div>
+      </section>
+      <section class="grp">
+        <h3>Replace model</h3>
+        <p class="hint">Edit <code>house.json</code> anywhere and load it back here to rebuild the house.</p>
+        <div class="split"><button class="btn" id="import-model" type="button">Load house.json</button></div>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="application/json" id="house-data">__HOUSE_JSON__</script>
+<script type="module">
+__APP_JS__
+</script>
